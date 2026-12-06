@@ -8,9 +8,10 @@ SafeSight classifies cropped regions from construction-site images into 4 PPE cl
 
 ```
 ├── Checkpoints/                   best checkpoint of every experiment (.keras) + final_ppe_classifier.keras
+├── Delivery/                      Project_Info.txt + make_zip.py (builds the submission zip 9663_9644.zip)
 ├── Notebooks/
-│   ├── SafeSight_PPE_Deep_Learning.ipynb   the project: sections 1-8 of the specification + demo appendix
-│   └── utils.py                            code used by the notebook: data, models, training, metrics, plots
+│   ├── 1_SafeSight_CNN_From_Scratch.ipynb               sections 1-4: data, MLP → CNNs, tuning, best CNN + its test
+│   └── 2_SafeSight_Transfer_Learning_Fine_Tuning.ipynb  sections 5-8: MobileNetV2 frozen / fine-tuned, final test, demo
 ├── Presentation/                  slides (PPTX)
 ├── Report/                        project report (DOCX)
 ├── data/                          dataset location (not committed, see data/README.md)
@@ -22,20 +23,14 @@ SafeSight classifies cropped regions from construction-site images into 4 PPE cl
 
 ## Notebook structure
 
-The notebook follows the project specification section by section. Every code cell has an explanation, and each stage ends with its observations.
+The project is split into two self-contained notebooks: there is no separate Python module, so a notebook and the dataset zip are all that is needed. The Settings cell holds the imports, paths and constants; every other function (data pipeline, models, training loop, metrics, plots) is defined at the top of the cell where it is first used, followed by the code of that step. Every code cell has an explanation, and each stage ends with its observations.
 
-| Section | Contents |
+| Notebook | Sections |
 |---|---|
-| 0. Google Colab setup | Drive, clone, working folder (skipped locally) |
-| 1. Dataset selection | Source, licence, size, features, target |
-| 2. Data preprocessing | Annotation audit (missing values), outlier rule, exploration, leakage check, normalization, augmentation, class weights |
-| 3. Step-by-step model creation | MLP → CNN (ReLU) → CNN (ELU + dropout + L2) |
-| 4. Hyperparameter tuning | One change at a time from the baseline CNN (architecture, activation, optimization, regularization, class weights, loss function, number of epochs) with a 3-seed noise floor; grid search over learning rate x batch size; combined best CNN |
-| 5. Transfer learning | MobileNetV2: frozen, fine-tune last 30 layers, fine-tune all layers; setups compared on convergence, data efficiency (10% vs 100%) and cost |
-| 6. Integration of course topics | Map of course concepts to where they are used |
-| 7. Evaluation and interpretation | Model comparison, held-out test, learning curves, error analysis, challenges |
-| 8. Conclusion | Answer to the research question, gains per stage, limitations, references |
-| Appendix: Demo | Load any saved checkpoint and test it (for the defense) |
+| **1. CNN from scratch** | 0 Colab setup · 1 Dataset selection · 2 Data preprocessing (annotation audit, outlier rule, exploration, leakage check, normalization, augmentation, class weights) · 3 Step-by-step models (MLP → CNN (ReLU) → CNN (ELU + dropout + L2)) · 4 Hyperparameter tuning (one change at a time with a 3-seed noise floor, grid search over learning rate x batch size, combined best CNN) · 7 Evaluation of the models from scratch (held-out test of the best CNN) |
+| **2. Transfer learning / fine-tuning** | 0 Colab setup · 1-2 Dataset and preprocessing (same pipeline) · 5 Transfer learning (MobileNetV2 frozen, fine-tune last 30 layers, fine-tune all layers; convergence, 10% vs 100% of the data, cost) · 6 Integration of course topics · 7 Evaluation (model comparison, held-out test, learning curves, error analysis, challenges) · 8 Conclusion · Appendix: demo (load a checkpoint and test it) |
+
+Notebook 2 does not need notebook 1: if `results/best_cnn_config.json` is missing it uses the best-CNN settings found in our run.
 
 ## Results
 
@@ -98,12 +93,12 @@ The first run also included a 6-trial random search (3.8 h), later replaced by t
 
 ### Running in Google Colab (recommended for training)
 
-1. Open the notebook in [Google Colab](https://colab.research.google.com/): **File → Open notebook → GitHub**, paste this repository's URL, choose the branch `ai-style-experiments` and `Notebooks/SafeSight_PPE_Deep_Learning.ipynb`.
-2. **Runtime → Change runtime type → T4 GPU**.
-3. Add a Colab secret (🔑 in the left sidebar) named `ROBOFLOW_API_KEY` with your Roboflow **private** API key (not the publishable `rf_…` key) and turn on notebook access. The dataset is downloaded with it.
-4. **Runtime → Run all.** Section 0 mounts Google Drive and clones the repository into `My Drive/Neural-Networks-and-Deep-Learning` on the first run, then moves into its `Notebooks/` folder. Saved checkpoints are loaded instead of retrained, and every new checkpoint and result is written to Drive. The dataset is downloaded to the local Colab disk (`/content/data`).
-5. If a session disconnects, run all again: with `RETRAIN = False`, experiments that already have a checkpoint are loaded and only the missing ones are trained.
-6. The results stay in `My Drive/Neural-Networks-and-Deep-Learning` (`Checkpoints/` and `results/`). Copy those two folders back into the local repository.
+1. Download the dataset in **YOLOv8** format from the [dataset page](https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety/dataset/27) (*Download Dataset → YOLOv8 → Download zip to computer*).
+2. Open a notebook in [Google Colab](https://colab.research.google.com/) (*File → Upload notebook*) and choose **Runtime → Change runtime type → T4 GPU**.
+3. Put the zip in the Colab *Files* panel or in the top folder of Google Drive (otherwise the dataset cell opens an upload dialog). A Colab secret `ROBOFLOW_API_KEY` with a Roboflow private API key also works.
+4. **Runtime → Run all.** With `USE_DRIVE = True` (default) Google Drive is mounted and checkpoints and results are saved in `My Drive/SafeSight/`; the dataset and the crop cache stay on the local Colab disk (`/content/data`).
+5. If a session disconnects, run all again: with `RETRAIN = False`, experiments that already have a checkpoint are loaded and only the missing ones are trained. Training time on a T4: about 2.5 h for notebook 1, 30 min for notebook 2.
+6. To bring the results back, copy `Checkpoints/` and `results/` from `My Drive/SafeSight/` into the local repository.
 
 ## Dataset
 
@@ -123,10 +118,11 @@ The dataset is **not committed** to this repository. See [data/README.md](data/R
 
    Then select the `.venv` kernel in VS Code / Jupyter.
 2. Provide the dataset in one of three ways:
-   - Set the `ROBOFLOW_API_KEY` environment variable; the notebook downloads into `data/`.
+   - Put the YOLOv8 zip in `data/` (or set `DATASET_ZIP` to its path); the notebook extracts it.
    - Extract a YOLOv8 export to `data/Construction-Site-Safety-27/`.
    - Set `LOCAL_DATASET_DIR` to any extracted YOLOv8 export.
-3. Run `Notebooks/SafeSight_PPE_Deep_Learning.ipynb`. By default (`RETRAIN = False`) every experiment with a checkpoint in `Checkpoints/` is **loaded** instead of trained, and only the missing ones are trained. Set `RETRAIN = True` to train everything from scratch (use a GPU).
+   - Set the `ROBOFLOW_API_KEY` environment variable; the notebook downloads into `data/`.
+3. Run the notebooks from the `Notebooks/` folder (checkpoints and results then go to the repository's `Checkpoints/` and `results/`). By default (`RETRAIN = False`) every experiment with a checkpoint in `Checkpoints/` is **loaded** instead of trained, and only the missing ones are trained. Set `RETRAIN = True` to train everything from scratch (use a GPU).
 
 Never commit API keys or put them in notebooks, slides, or screenshots.
 
@@ -136,4 +132,4 @@ Result files written by the notebook (`results/`): `validation_results.csv` (eve
 
 ## References
 
-Dataset: Roboflow Universe Projects, *Construction Site Safety* v27 (CC BY 4.0). Pre-trained model: MobileNetV2 (Sandler et al., 2018), ImageNet weights from `keras.applications`. The full reference list is at the end of the notebook (section 8).
+Dataset: Roboflow Universe Projects, *Construction Site Safety* v27 (CC BY 4.0). Pre-trained model: MobileNetV2 (Sandler et al., 2018), ImageNet weights from `keras.applications`. The full reference list is at the end of notebook 2 (section 8).

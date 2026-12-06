@@ -439,3 +439,6 @@ project-venv/
 Construction-Site-Safety-27/
 data/*
 !data/README.md
+
+# Delivery archive, rebuilt with Delivery/make_zip.py
+Delivery/*.zip

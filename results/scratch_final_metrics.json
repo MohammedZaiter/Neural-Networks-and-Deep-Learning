@@ -1,0 +1,8 @@
+{
+  "chosen_model": "07_cnn_best",
+  "test_accuracy": 0.8996282527881041,
+  "test_macro_f1": 0.8810636308901354,
+  "test_balanced_accuracy": 0.88507713841485,
+  "test_unsafe_recall": 0.8618450515002238,
+  "number_test_crops": 269
+}

@@ -1,0 +1,3 @@
+Project: SafeSight - PPE Classification on Construction Sites with Neural Networks
+First Member: {First Name: Mohammed, Last Name: Zaiter, ID: 9663, Master: MIAI}
+Second Member: {First Name: Ali, Last Name: Tarhini, ID: 9644, Master: MIAI}

@@ -9,15 +9,16 @@ The images are not committed to this repository (about 150 MB). Only this README
 
 Pick one:
 
-1. **Automatic download.** Set the `ROBOFLOW_API_KEY` environment variable (or a Colab secret with the same name) and run `Notebooks/SafeSight_PPE_Deep_Learning.ipynb`. It downloads the YOLOv8 export into `data/Construction-Site-Safety-27/` (into `/content/data/` on Colab).
-2. **Manual download.** Export version 27 in **YOLOv8** format from the link above and extract it here, so this path exists:
+1. **Download zip (simplest).** Export version 27 in **YOLOv8** format from the link above (*Download zip to computer*) and put the zip in this folder, next to the notebook, or (on Colab) in the *Files* panel or the top of Google Drive. The notebooks find it, extract it into `data/Construction-Site-Safety-27/` (`/content/data/` on Colab) and use it. `DATASET_ZIP` can point to the zip explicitly.
+2. **Manual extraction.** Extract the zip here, so this path exists:
 
    ```
    data/Construction-Site-Safety-27/data.yaml
    ```
 
-   The notebook uses this folder automatically when it exists. It also saves a crop cache here (`crops_v27_*.npy`, about 0.9 GB, not committed).
+   The notebooks also save a crop cache here (`crops_v27_*.npy`, about 0.9 GB, not committed).
 3. **Another location.** Set `LOCAL_DATASET_DIR` to any folder that contains `data.yaml`.
+4. **Roboflow API key.** Set the `ROBOFLOW_API_KEY` environment variable (or a Colab secret with the same name) and the notebooks download the export.
 
 ## Expected layout
 
